@@ -731,8 +731,18 @@ func shouldStartElement(element string, composeArgs []string) (bool, string, err
 	return true, "", nil
 }
 
+// skipOllama leaves the local model container untouched for hosted-only deployments.
+func skipOllama(element string) bool {
+	return CanonicalElementName(element) == "ollama" &&
+		strings.EqualFold(strings.TrimSpace(os.Getenv("HBCTL_SKIP_OLLAMA")), "true")
+}
+
 func startElement(project string, env map[string]string, element string) error {
 	element = CanonicalElementName(element)
+	if skipOllama(element) {
+		ui.Skip("ollama: HBCTL_SKIP_OLLAMA=true")
+		return nil
+	}
 	if element == "fingerprint-tuner" {
 		if err := ensureOllamaStarted(project, env); err != nil {
 			return err
@@ -809,6 +819,10 @@ func startElement(project string, env map[string]string, element string) error {
 }
 
 func ensureOllamaStarted(project string, env map[string]string) error {
+	if skipOllama("ollama") {
+		ui.Skip("ollama dependency: HBCTL_SKIP_OLLAMA=true")
+		return nil
+	}
 	start, reason, err := shouldStartElement("ollama", ComposeFilesForElement("ollama"))
 	if err != nil {
 		return err

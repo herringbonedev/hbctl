@@ -115,6 +115,10 @@ func fullStackRestartElements(enterprise bool) []string {
 }
 
 func restartElement(project string, env map[string]string, element string) error {
+	if skipOllama(element) {
+		ui.Skip("ollama: HBCTL_SKIP_OLLAMA=true")
+		return nil
+	}
 	element = CanonicalElementName(element)
 	if IsEnterpriseElement(element) && !strings.EqualFold(strings.TrimSpace(env["HB_ENTERPRISE"]), "true") {
 		ui.Skip("%s: enterprise service requires --enterprise", element)
