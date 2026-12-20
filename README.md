@@ -742,3 +742,22 @@ rev      rev-a3f9c21b7e04
 ### Upgrade Mongo seed replay
 
 `hbctl upgrade --all` and `hbctl upgrade --release-tag <tag> --now` replay the common `init-mongo.js` file before refreshing app services. This keeps existing MongoDB volumes current when releases add scopes, indexes, or default seed records. Core/free mode does not seed enterprise platform org data; `hbctl upgrade --all --enterprise` runs that enterprise seed after the common init replay.
+
+### Fingerprint tuning without an Ollama container
+
+For a hosted provider or an operator-hosted OpenAI-compatible endpoint, omit the local
+Ollama container from lifecycle operations by setting `HBCTL_SKIP_OLLAMA=true`:
+
+```sh
+export HBCTL_SKIP_OLLAMA=true
+hbctl start --all --enterprise
+# Use the same environment variable for subsequent upgrades/restarts:
+hbctl upgrade --all --enterprise
+hbctl restart --all --enterprise
+```
+
+Configure the provider, model and API key in Operations Center → AI tuning → AI provider
+(with the matching enterprise release), then test the connection. This option skips
+Ollama startup, model pulls, upgrades and restarts; it does not stop or delete an
+already-running Ollama container, or change the tuner configuration. To use local
+Ollama again, unset the variable, start Ollama and select Ollama in the tuner settings.

@@ -202,6 +202,10 @@ func fullStackUpgradeElements(enterprise bool) []string {
 }
 
 func upgradeElement(project string, env map[string]string, element string, pull bool, forceRecreate bool, dryRun bool, explicit bool) error {
+	if skipOllama(element) {
+		ui.Skip("ollama: HBCTL_SKIP_OLLAMA=true")
+		return nil
+	}
 	element = CanonicalElementName(element)
 	if IsEnterpriseElement(element) && !strings.EqualFold(strings.TrimSpace(env["HB_ENTERPRISE"]), "true") {
 		if explicit {
